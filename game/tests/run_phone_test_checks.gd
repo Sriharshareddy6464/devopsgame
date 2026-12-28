@@ -60,6 +60,12 @@ func _check_meter() -> void:
 	for i in 21:
 		meter.add_frame(1.0 / 20.0)
 	_check(meter.lowest_fps < 30.0, "a slow second lowers the lowest FPS")
+	meter = FrameMeter.new()
+	meter.add_frame(3.0)
+	meter.add_frame(0.9)
+	_check(not meter.window_complete(), "a slow frame in an open window is not ready to judge")
+	meter.add_frame(0.2)
+	_check(meter.window_complete() and meter.lowest_fps < 30.0, "the closed window counts it")
 
 
 func _run_scene() -> void:

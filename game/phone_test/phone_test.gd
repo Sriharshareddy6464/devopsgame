@@ -79,7 +79,8 @@ func _process(delta: float) -> void:
 	_camera.position = _camera.position.lerp(
 			player.position + CAMERA_OFFSET, 1.0 - exp(-8.0 * delta))
 	_update_hud()
-	if not finished and placements >= TARGET_PLACEMENTS and meter.measured >= TARGET_SECONDS:
+	if (not finished and placements >= TARGET_PLACEMENTS
+			and meter.measured >= TARGET_SECONDS and meter.window_complete()):
 		_finish()
 
 

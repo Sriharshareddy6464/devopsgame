@@ -29,9 +29,10 @@ engine or define simulation formulas.
 | Fix | Shelf with limiter, load balancer and server; drop spots marked | Carry parts to their spots | Simulation reports calm, or reputation reaches 0 |
 | Calm | Wave of calm, siren stops, badge flips back | Keep running the room | 3:00 on the round clock |
 | Score | Stars, what broke, what stopped it, what prevents it, money, time to calm | Play again | Tap |
-| Closed | Company closes, short reason | Restart from the siren | Tap |
+| Closed | Company closes, short reason | Restart from the siren, or a new round if the company closed before any siren | Tap |
 
-If the round reaches 3:00 while still in Fix, it goes to Score. **[guess]**
+At 3:00 the simulation finishes the round, and the screen goes to Score from whatever
+state it is in. A player who never buys the ad sign may get there without a siren.
 
 ## Input rules
 
@@ -48,7 +49,7 @@ If the round reaches 3:00 while still in Fix, it goes to Score. **[guess]**
 
 | Direction | Data |
 |---|---|
-| Screen to simulation | advance time, request delivered, item bought, part placed, restart from siren, new round |
+| Screen to simulation | advance time, requests picked up (the returned count is the stack to draw), requests delivered, item bought, part placed, restart from siren, new round |
 | Simulation to screen | state, figures waiting, server load, four status lights, money, reputation, users served and lost, placement result with a reason, stars and time to calm |
 
 Two things the simulation must settle, because the rules do not define them:
@@ -76,7 +77,8 @@ notes, name plate explanations.
 - [ ] The siren is noticed with the phone on silent
 - [ ] Second server without a load balancer changes nothing and says why
 - [ ] Limiter, then load balancer and server, reaches calm and shows the stars
-- [ ] Doing nothing closes the company, and restart begins at the siren
+- [ ] Doing nothing after the siren closes the company, and restart begins at the siren
+- [ ] Closing before any siren restarts as a new round
 - [ ] Switching apps while carrying leaves nothing stuck and time does not advance
 - [ ] The frame rate stays above 30 with 30 figures on screen
 

@@ -42,6 +42,11 @@ func interrupted() -> void:
 	_window_frames = 0
 
 
+## True between windows, when every measured frame has counted towards lowest_fps.
+func window_complete() -> bool:
+	return _window_frames == 0
+
+
 func average_fps() -> float:
 	return frames / measured if measured > 0.0 else 0.0
 

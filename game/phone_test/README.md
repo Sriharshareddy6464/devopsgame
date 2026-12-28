@@ -10,6 +10,9 @@ phone. Grey boxes on purpose: no art, siren, money or score.
 3. If Play Protect warns about an unknown developer, choose to install anyway. The
    build is signed with a throwaway test key.
 
+Afterwards, turn the install permission from step 2 off again. It covers every APK
+that app opens, not only this one.
+
 With a USB cable instead: `adb install -r devops-phone-test.apk`, which should print `Success`.
 
 ## Play
@@ -28,7 +31,7 @@ Use the cheapest phone you can get, unplugged, with battery saver off.
 |---|---|
 | Lowest one-second frame rate, blocks | 30 FPS or more for 3 minutes |
 | Placements with one thumb | 10 of 10, with no fumbles you had to correct |
-| Rule check on the desktop | `23 checks, 0 failed` |
+| Rule check on the desktop | `25 checks, 0 failed` |
 
 The panel measures the frame rate and counts placements. Only you can judge fumbles.
 The part cannot be dropped outside the slot, because standing on the slot is the only
@@ -42,6 +45,7 @@ about 90,000 triangles, close to the budget in `06-gameplay-presentation.md`.
 
 ```
 godot --headless --path game --script res://tests/run_phone_test_checks.gd
+mkdir -p game/build
 godot --headless --path game --export-release "Android phone test" build/devops-phone-test.apk
 ```
 
