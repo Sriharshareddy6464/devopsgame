@@ -1,6 +1,31 @@
+; The first room's main scene replaces the phone test once the phone test has passed.
 config_version=5
 
 [application]
 
 config/name="DevOps Tycoon"
-config/features=PackedStringArray("4.8")
+run/main_scene="res://phone_test/phone_test.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.svg"
+run/delta_smoothing=false
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=2340
+window/size/window_width_override=405
+window/size/window_height_override=878
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_width"
+window/handheld/orientation=1
+window/energy_saving/keep_screen_on=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
