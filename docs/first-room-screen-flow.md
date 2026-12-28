@@ -1,80 +1,86 @@
-# First room: screen flow for one incident
+# First room: screen flow
 
-Status: **draft**. Written from `README.md` only, because `02-incidents.md`,
-`05-first-room-rules.md` and `06-gameplay-presentation.md` are not in the
-repository yet. Where those files disagree with this one, they win.
-Lines marked **[guess]** are placeholders to tune or replace.
+Status: **draft 2**. Checked against `01-game-design.md`, `02-incidents.md`,
+`05-first-room-rules.md`, `06-gameplay-presentation.md` and `screens/`
+(pull request 1, commit fa5932c). Those files win where they differ from this one.
+All prices, rates and star rules live in `05-first-room-rules.md` and are not
+repeated here. Lines marked **[guess]** are not covered by the design files.
 
-This file covers what the player sees and touches. It does not choose an engine,
-and it does not define load, failure or score formulas. Those belong to the
-simulation.
+This file turns the design into build steps for the playable. It does not choose an
+engine or define simulation formulas.
 
-## The incident
+## What draft 1 got wrong
 
-Overload: more users arrive than one server can handle. **[guess]** It is the
-first cause the README lists, and its fix is one visible action: add a server.
-
-## Screen
-
-Landscape, one fixed camera, no scrolling. **[guess]**
-
-- **Room:** users on the left, a load balancer in the middle, server slots on the
-  right. One slot holds the starting server and one is empty.
-- **Status bar:** load, users waiting, time since the siren.
-- **Tray:** three components along the bottom edge: server (correct), database
-  and firewall (both wrong for this incident). **[guess]**
+| Draft 1 | Design files |
+|---|---|
+| Landscape, fixed camera | Portrait, one thumb, camera follows the player |
+| Drag a part from a tray with a finger | Walk with a floating joystick, carry the part, stand on the spot for 0.3 s to drop it |
+| A second server fixes it | Limiter is the fast fix. Load balancer **and** second server are the lasting fix. A server alone does nothing |
+| Round starts at the siren | A 3-minute round. The player carries requests, then causes the overload by buying growth |
+| Tap to respond to the siren | Control returns by itself after about 2.2 s |
 
 ## States
 
 | State | Player sees | Player can do | Leaves when |
 |---|---|---|---|
-| Calm | Requests flow, server is green | Watch | Simulation reports a failure |
-| Siren | Red pulse, siren sound, vibration, failing server shakes | Tap anywhere to respond | Tap |
-| Fixing | Tray opens, empty slot is outlined, timer runs | Drag a component | Correct component is dropped in the slot |
-| Recovering | Traffic splits over both servers, load falls to green | Watch | Simulation reports recovery |
-| Score | Score, time taken, wrong drops, one line on why the fix worked | Replay | Tap Replay, back to Calm |
+| Carry | Users at the counter, one server, one arrow, "Hold and drag" | Carry requests, buy the cable | Cable bought |
+| Grow | Requests travel alone | Buy status lights, then the ad sign | 10 figures waiting |
+| Siren | Music cuts, siren twice, red edge pulse, camera pans to the server and back, badge flips to Engineer | Nothing, for about 2.2 s at half speed | Parts shelf lights up |
+| Fix | Shelf with limiter, load balancer and server; drop spots marked | Carry parts to their spots | Simulation reports calm, or reputation reaches 0 |
+| Calm | Wave of calm, siren stops, badge flips back | Keep running the room | 3:00 on the round clock |
+| Score | Stars, what broke, what stopped it, what prevents it, money, time to calm | Play again | Tap |
+| Closed | Company closes, short reason | Restart from the siren | Tap |
 
-The timer starts at the siren, not at the tap, so a slow response costs time.
-**[guess]**
+If the round reaches 3:00 while still in Fix, it goes to Score. **[guess]**
 
-## Drag rules
+## Input rules
 
-1. Touching a tray component picks it up. It is drawn above the finger so the
-   finger does not hide it.
-2. The slot highlights when the component is close enough to drop. The drop area
-   is larger than the drawn slot.
-3. Correct drop: it snaps in, with a short vibration and a click.
-4. Wrong component: it returns to the tray, a one-line reason appears, and one
-   wrong drop is counted. The timer keeps running.
-5. Release outside the slot: it returns to the tray with no penalty.
-6. Second finger: ignored while a drag is active.
-7. App goes to the background or a call arrives: the drag is cancelled without
-   penalty and the simulation and timer pause.
-
-Every touch target is at least 48 dp. The siren never relies on sound or red
-alone: there is also a text label and motion, and the pulse stays below three
-flashes a second.
+1. Hold anywhere in the lower half: the joystick appears under the thumb.
+2. Stand on a spot for 0.3 s to pick up, drop or buy. Leaving early cancels it.
+3. Wrong or incomplete fix: the part shakes and a short reason shows, such as
+   "No traffic reaches it". No extra penalty beyond the users being lost.
+4. One part carried at a time. **[guess]**
+5. A second finger is ignored while the joystick is held. **[guess]**
+6. App in the background: joystick is released, round clock and simulation pause.
+   **[guess]**
 
 ## What the screen needs from the simulation
 
 | Direction | Data |
 |---|---|
-| Screen to simulation | advance time, component dropped in slot, reset |
-| Simulation to screen | current state, load, users waiting, drop accepted or rejected with a reason, final score with its parts |
+| Screen to simulation | advance time, request delivered, item bought, part placed, restart from siren, new round |
+| Simulation to screen | state, figures waiting, server load, four status lights, money, reputation, users served and lost, placement result with a reason, stars and time to calm |
 
-The screen holds no rules. It never decides if a drop is correct or what it scores.
+Two things the simulation must settle, because the rules do not define them:
+
+- **What "calm" means.** The star rule and the calm animation both depend on it. In
+  the simulated rounds the limiter alone never reaches calm.
+- **Restart from the siren.** It needs a saved copy of the state at the siren.
+
+The screen holds no rules.
+
+## First build: grey boxes
+
+`01-game-design.md` asks for plain cubes and no art before the play test, so the
+sample screens are the target for layout, not for the look of this build.
+
+Essential: every state above, joystick, stand-to-drop, siren sound, vibration, score
+card, off switches for music, effects, vibration and flashing.
+
+Later: characters, crowd art, headset and vest change, coin streams, rising pick-up
+notes, name plate explanations.
 
 ## Checks on a real phone
 
-- [ ] Siren is noticed with the phone on silent
-- [ ] Correct drop fixes the incident and shows a score
-- [ ] Wrong drop returns the component, explains why and is counted
-- [ ] Release outside the slot costs nothing
-- [ ] Switching apps mid-drag leaves no stuck component, and time does not advance
-- [ ] Replay starts from the same clean state
-- [ ] A person who has not seen the game finishes it without help
+- [ ] A new player moves without being told how
+- [ ] The siren is noticed with the phone on silent
+- [ ] Second server without a load balancer changes nothing and says why
+- [ ] Limiter, then load balancer and server, reaches calm and shows the stars
+- [ ] Doing nothing closes the company, and restart begins at the siren
+- [ ] Switching apps while carrying leaves nothing stuck and time does not advance
+- [ ] The frame rate stays above 30 with 30 figures on screen
 
 ## Left out
 
-Company buying and selling, rivals, ads, leaderboard, a second incident, saved
-progress.
+Company buying and selling, rivals, ads, leaderboard, other incidents. The in-game
+"ad sign" stays: it is a purchase that brings users, not advertising.
